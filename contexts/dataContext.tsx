@@ -58,7 +58,7 @@ export default function DataContextProvider({ children }: Props) {
   if (!authContext) {
     throw new Error("AuthContext must be used within a AuthContextProvider");
   }
-  const { user, messages } = authContext;
+  const { user, messages, setLoadingData, setLoadingState } = authContext;
 
   const [visibleValues, setVisibleValues] = useState<boolean>(false);
   const [balance, setBalance] = useState<Balance>({ totalBalance: 0 });
@@ -92,9 +92,13 @@ export default function DataContextProvider({ children }: Props) {
 
     const fetchData = async () => {
       try {
+        setLoadingState("transactions");
         const transactionsData = await getDocuments("transactions", user.uid);
+        setLoadingState("bills");
         const billsData = await getDocuments("bills", user.uid);
+        setLoadingState("categories");
         const categoriesData = await getDocuments("categories", user.uid);
+        setLoadingState("banks");
         const banksData = await getDocuments("banks", user.uid);
 
         setTransactions(
@@ -108,13 +112,14 @@ export default function DataContextProvider({ children }: Props) {
           const budgetsData = await getDocuments("budgets", user.uid);
           setBudget(budgetsData[0] as Budget);
         }
+        setLoadingData(false);
       } catch (error) {
         toast.error(messages.error.firebase + error);
       }
     };
 
     fetchData();
-  }, [user]);
+  }, [user, budget.id, messages.error.firebase, setLoadingData, setLoadingState]);
 
   useEffect(() => {
     const updateData = async () => {
@@ -138,10 +143,10 @@ export default function DataContextProvider({ children }: Props) {
     };
 
     updateData();
-  }, [transactions, bills, categories]);
+  }, [transactions, bills, categories, banks, messages.error.update]);
 
   async function addObj(obj: Transaction | Bill | Category | Bank | Budget) {
-    const { id, ...objWithoutId } = obj;
+    const { id: _, ...objWithoutId } = obj;
     if ("date" in obj) {
       // Add to firebase
       const newId = await toast.promise(addDocument("transactions", obj), {

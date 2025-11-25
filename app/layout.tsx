@@ -80,7 +80,7 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased max-w-full max-h-screen mb-40 2xl:mb-0 2xl:pl-24 flex items-center justify-center`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased max-w-full max-h-screen mb-40 md:mb-0 md:pl-24 flex items-center justify-center`}
       >
         <ToastContainer
           toastClassName="max-w-[90vw] mt-1 mr-2"
