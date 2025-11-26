@@ -51,22 +51,27 @@ export default function TransactionBillModal({
     selectedObj?.bank2bank || false
   );
   const [bankId, setBankId] = useState<string>(selectedObj?.bankId || "");
+  const [date, setDate] = useState<string>("");
 
   const nameRef = useRef<HTMLInputElement | null>(null);
   const amountRef = useRef<HTMLInputElement | null>(null);
   const paymentDayRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (selectedObj) {
-      setType(selectedObj.type);
-    }
-  }, [selectedObj]);
-
-  if (!selectedObj) return null;
-
   const isTransaction = (obj: Transaction | Bill): obj is Transaction => {
     return (obj as Transaction).date !== undefined;
   };
+
+  useEffect(() => {
+    if (selectedObj) {
+      setType(selectedObj.type);
+
+      if (isTransaction(selectedObj) && date == "") {
+        setDate(selectedObj.date.toISOString().split("T")[0])
+      }
+    }
+  }, [selectedObj, date]);
+
+  if (!selectedObj) return null;
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +89,7 @@ export default function TransactionBillModal({
         ...selectedObj,
         type,
         destiny: name,
+        date: new Date(`${date}T00:00:00`),
         amount: +amount,
         categoryId: categoryId,
         bank2bank,
@@ -270,6 +276,23 @@ export default function TransactionBillModal({
                 required
               />
             </div>
+
+            {/* Date */}
+            {isTransaction(selectedObj) && (
+              <div className="flex flex-col gap-1">
+                <label className="font-bold text-sm" htmlFor="date">
+                  {messages.form.date}
+                </label>
+                <input
+                  className="text-slate-800 rounded-md p-2 w-full"
+                  type="date"
+                  name="date"
+                  id="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </div>
+            )}
 
             {/* Payment Day */}
             {!isTransaction(selectedObj) && (
