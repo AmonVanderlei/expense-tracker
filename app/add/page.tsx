@@ -22,6 +22,9 @@ export default function Add() {
   const [categoryId, setCategoryId] = useState<string>("");
   const [bankId, setBankId] = useState<string>("");
   const [bankIncomeId, setBankIncomeId] = useState<string>("");
+  const [date, setDate] = useState<string>(
+    new Date().toISOString().split("T")[0]
+  );
   const [bank2bank, setBank2Bank] = useState<boolean>(false);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -50,7 +53,7 @@ export default function Add() {
         id: "",
         type: type.toLowerCase() as "income" | "expense",
         destiny: name,
-        date: new Date(),
+        date: new Date(`${date}T00:00:00`),
         amount: +amount,
         categoryId,
         bankId,
@@ -109,7 +112,7 @@ export default function Add() {
       id: "",
       type: "expense",
       destiny: bankIncome.bankName,
-      date: new Date(),
+      date: new Date(`${date}T00:00:00`),
       amount: +amount,
       categoryId,
       bankId: bankExpense.id,
@@ -121,7 +124,7 @@ export default function Add() {
       id: "",
       type: "income",
       destiny: bankExpense.bankName,
-      date: new Date(),
+      date: new Date(`${date}T00:00:00`),
       amount: +amount,
       categoryId,
       bankId: bankIncome.id,
@@ -149,10 +152,10 @@ export default function Add() {
   }, [loading, user, router]);
 
   useEffect(() => {
-    if (banks.length < 1 || categories.length < 1) {
+    if ((banks.length < 1 || categories.length < 1) && !loading) {
       router.push("/profile");
     }
-  }, [banks, categories]);
+  }, [banks, categories, router, loading]);
 
   if (!hasMounted || loading) {
     return (
@@ -331,6 +334,23 @@ export default function Add() {
                 </option>
               ))}
             </select>
+          </div>
+        )}
+
+        {/* Date */}
+        {show == "Transaction" && (
+          <div className="flex flex-col gap-1">
+            <label className="font-bold text-sm" htmlFor="date">
+              {messages.form.select} {messages.form.date.toLowerCase()}
+            </label>
+            <input
+              className="text-slate-800 rounded-md p-2 w-full"
+              type="date"
+              name="date"
+              id="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </div>
         )}
 
