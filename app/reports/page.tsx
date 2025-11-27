@@ -63,7 +63,7 @@ export default function Reports() {
   }
 
   return (
-    <div className="grow flex flex-col items-center gap-10 pb-20">
+    <div className="grow flex flex-col items-center gap-10 pb-20 max-w-full">
       {/* Header */}
       <header className="w-full flex items-center justify-center relative pt-4">
         <h1 className="text-xl font-bold">{messages.other.reports}</h1>

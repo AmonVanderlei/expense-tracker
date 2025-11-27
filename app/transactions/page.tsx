@@ -51,7 +51,7 @@ export default function Transactions() {
     setHasMounted(true);
     setFilteredTransactions(transactions);
     setFilteredBills(bills);
-  }, []);
+  }, [bills, transactions]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -68,7 +68,7 @@ export default function Transactions() {
   }
 
   return (
-    <div className="grow flex flex-col items-center gap-6 pb-20">
+    <div className="grow flex flex-col items-center gap-6 pb-20 max-w-full">
       {selectedObj && (
         <TransactionBillModal
           show={modalIsOpen}
@@ -153,7 +153,7 @@ export default function Transactions() {
         setFilteredBills={setFilteredBills}
       />
 
-      <div className="w-11/12 max-h-[80vh] overflow-y-auto">
+      <div className="w-11/12 max-h-[70vh] overflow-y-auto">
         {showTransactionOrBill === "transactions" ? (
           <div className="flex flex-col gap-2 items-center">
             <TransactionsComponent
