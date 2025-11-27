@@ -23,7 +23,21 @@ export default function Add() {
   const [bankId, setBankId] = useState<string>("");
   const [bankIncomeId, setBankIncomeId] = useState<string>("");
   const [date, setDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    [
+      new Date(
+        new Date().getTime() - new Date().getTimezoneOffset() * 60000
+      ).getFullYear(),
+      String(
+        new Date(
+          new Date().getTime() - new Date().getTimezoneOffset() * 60000
+        ).getMonth() + 1
+      ).padStart(2, "0"),
+      String(
+        new Date(
+          new Date().getTime() - new Date().getTimezoneOffset() * 60000
+        ).getDate()
+      ).padStart(2, "0"),
+    ].join("-")
   );
   const [bank2bank, setBank2Bank] = useState<boolean>(false);
   const [hasMounted, setHasMounted] = useState(false);
@@ -49,11 +63,12 @@ export default function Add() {
     }
 
     if (show === "Transaction") {
+      const [y, m, d] = date.split("-").map(Number);
       addObj({
         id: "",
         type: type.toLowerCase() as "income" | "expense",
         destiny: name,
-        date: new Date(`${date}T00:00:00`),
+        date: new Date(Date.UTC(y, m - 1, d)),
         amount: +amount,
         categoryId,
         bankId,
@@ -108,11 +123,13 @@ export default function Add() {
       return;
     }
 
+    const [y, m, d] = date.split("-").map(Number);
+
     addObj({
       id: "",
       type: "expense",
       destiny: bankIncome.bankName,
-      date: new Date(`${date}T00:00:00`),
+      date: new Date(Date.UTC(y, m - 1, d)),
       amount: +amount,
       categoryId,
       bankId: bankExpense.id,
@@ -124,7 +141,7 @@ export default function Add() {
       id: "",
       type: "income",
       destiny: bankExpense.bankName,
-      date: new Date(`${date}T00:00:00`),
+      date: new Date(Date.UTC(y, m - 1, d)),
       amount: +amount,
       categoryId,
       bankId: bankIncome.id,

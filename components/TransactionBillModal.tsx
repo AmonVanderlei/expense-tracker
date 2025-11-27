@@ -66,7 +66,18 @@ export default function TransactionBillModal({
       setType(selectedObj.type);
 
       if (isTransaction(selectedObj) && date == "") {
-        setDate(selectedObj.date.toISOString().split("T")[0])
+        const localDate = new Date(
+          selectedObj.date.getTime() -
+            selectedObj.date.getTimezoneOffset() * 60000
+        );
+
+        setDate(
+          [
+            localDate.getFullYear(),
+            String(localDate.getMonth() + 1).padStart(2, "0"),
+            String(localDate.getDate()).padStart(2, "0"),
+          ].join("-")
+        );
       }
     }
   }, [selectedObj, date]);
@@ -85,11 +96,13 @@ export default function TransactionBillModal({
     }
 
     if (isTransaction(selectedObj)) {
+      const [y, m, d] = date.split("-").map(Number);
+
       const updatedTransaction: Transaction = {
         ...selectedObj,
         type,
         destiny: name,
-        date: new Date(`${date}T00:00:00`),
+        date: new Date(Date.UTC(y, m - 1, d)),
         amount: +amount,
         categoryId: categoryId,
         bank2bank,
