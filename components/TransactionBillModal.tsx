@@ -102,7 +102,7 @@ export default function TransactionBillModal({
         ...selectedObj,
         type,
         destiny: name,
-        date: new Date(Date.UTC(y, m - 1, d)),
+        date: new Date(y, m - 1, d),
         amount: +amount,
         categoryId: categoryId,
         bank2bank,
