@@ -13,15 +13,15 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "@/utils/firebase/index";
-import Budget from "@/types/Budget";
+import User from "@/types/User";
 import Bank from "@/types/Bank";
 
 export async function addDocument(
   col: string,
-  obj: Transaction | Bill | Category | Bank | Budget
+  obj: Transaction | Bill | Category | Bank | User
 ) {
   try {
-    const { id, ...objWithoutId } = obj;
+    const { id: _, ...objWithoutId } = obj;
     const collectionRef = collection(db, col);
     const docRef = await addDoc(collectionRef, objWithoutId);
 
@@ -33,7 +33,7 @@ export async function addDocument(
 
 export async function updateDocument(
   col: string,
-  obj: Transaction | Bill | Category | Bank | Budget
+  obj: Transaction | Bill | Category | Bank | User
 ) {
   try {
     const docRef = doc(db, col, obj.id);
@@ -58,7 +58,7 @@ export async function deleteDocument(col: string, objId: string) {
 export async function getDocuments(
   col: string,
   uid: string
-): Promise<Transaction[] | Bill[] | Category[] | Bank[] | Budget[]> {
+): Promise<Transaction[] | Bill[] | Category[] | Bank[] | User[]> {
   try {
     const collectionRef = collection(db, col);
     const q = query(collectionRef, where("uid", "==", uid));
@@ -93,12 +93,13 @@ export async function getDocuments(
           bank2bank: doc.data().bank2bank,
         } as Bill);
       });
-    } else if (col == "budgets") {
+    } else if (col == "users") {
       return docsSnap.docs.map((doc) => {
         return {
           id: doc.id,
           bdgt: doc.data().bdgt,
-        } as Budget;
+          lastOpenUpdateModal: new Date(doc.data().lastOpenUpdateModal.toMillis())
+        } as User;
       });
     } else if (col == "banks") {
       return docsSnap.docs.map((doc) => {
@@ -117,7 +118,7 @@ export async function getDocuments(
         } as Category;
       });
     }
-  } catch (e) {
+  } catch {
     return [];
   }
 }

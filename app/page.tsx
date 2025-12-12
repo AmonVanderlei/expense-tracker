@@ -16,6 +16,7 @@ import { AuthContext } from "@/contexts/authContext";
 import { useRouter } from "next/navigation";
 import Loading from "@/components/Loading";
 import Eye from "@/components/Eye";
+import UpdateModal from "@/components/UpdateModal";
 
 export default function Home() {
   const context = useContext(DataContext);
@@ -26,11 +27,16 @@ export default function Home() {
     visibleValues,
     dataCurrentMonth,
     balance,
+    userDetails,
+    updateModalIsOpen,
+    setUpdateModalIsOpen,
     recentTransactions,
     nextBills,
     banks,
     categories,
     setShowTransactionOrBill,
+    addObj,
+    updateObj,
   } = context;
 
   const authContext = useContext(AuthContext);
@@ -68,6 +74,25 @@ export default function Home() {
 
   return (
     <div className="grow flex flex-col items-center gap-10 pb-32">
+      <UpdateModal
+        show={updateModalIsOpen}
+        onClose={() => {
+          if (userDetails.id == "") {
+            setUpdateModalIsOpen(false);
+            addObj({
+              ...userDetails,
+              lastOpenUpdateModal: new Date(),
+            });
+          } else {
+            setUpdateModalIsOpen(false);
+            updateObj({
+              ...userDetails,
+              lastOpenUpdateModal: new Date(),
+            });
+          }
+        }}
+      />
+
       {selectedObj && (
         <TransactionBillModal
           show={modalIsOpen}
@@ -196,7 +221,9 @@ export default function Home() {
                       {formatCurrency(bankData.diff)}
                     </p>
                   ) : (
-                    <p className="text-base border-t-2 border-slate-600">* * * *</p>
+                    <p className="text-base border-t-2 border-slate-600">
+                      * * * *
+                    </p>
                   )}
                 </div>
               </div>
