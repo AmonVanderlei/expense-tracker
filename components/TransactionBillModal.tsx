@@ -66,16 +66,11 @@ export default function TransactionBillModal({
       setType(selectedObj.type);
 
       if (isTransaction(selectedObj) && date == "") {
-        const localDate = new Date(
-          selectedObj.date.getTime() -
-            selectedObj.date.getTimezoneOffset() * 60000
-        );
-
         setDate(
           [
-            localDate.getFullYear(),
-            String(localDate.getMonth() + 1).padStart(2, "0"),
-            String(localDate.getDate()).padStart(2, "0"),
+            selectedObj.date.getFullYear(),
+            String(selectedObj.date.getMonth() + 1).padStart(2, "0"),
+            String(selectedObj.date.getDate()).padStart(2, "0"),
           ].join("-")
         );
       }

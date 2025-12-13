@@ -24,19 +24,9 @@ export default function Add() {
   const [bankIncomeId, setBankIncomeId] = useState<string>("");
   const [date, setDate] = useState<string>(
     [
-      new Date(
-        new Date().getTime() - new Date().getTimezoneOffset() * 60000
-      ).getFullYear(),
-      String(
-        new Date(
-          new Date().getTime() - new Date().getTimezoneOffset() * 60000
-        ).getMonth() + 1
-      ).padStart(2, "0"),
-      String(
-        new Date(
-          new Date().getTime() - new Date().getTimezoneOffset() * 60000
-        ).getDate()
-      ).padStart(2, "0"),
+      new Date().getFullYear(),
+      String(new Date().getMonth() + 1).padStart(2, "0"),
+      String(new Date().getDate()).padStart(2, "0"),
     ].join("-")
   );
   const [bank2bank, setBank2Bank] = useState<boolean>(false);
