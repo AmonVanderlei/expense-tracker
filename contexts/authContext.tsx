@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useEffect, useState } from "react";
+import { createContext, Dispatch, SetStateAction, useEffect, useState } from "react";
 import { auth } from "@/utils/firebase/index";
 import {
   GoogleAuthProvider,
@@ -15,6 +15,9 @@ import { Messages } from "@/types/Messages";
 export interface AuthContextType {
   user: User | null | undefined;
   loading: boolean;
+  setLoadingData: Dispatch<SetStateAction<boolean>>
+  loadingState: "user" | "transactions" | "bills" | "categories" | "banks";
+  setLoadingState: Dispatch<SetStateAction<"user" | "transactions" | "bills" | "categories" | "banks">>;
   googleLoginHandler: () => Promise<string | null>;
   logout: () => void;
   messages: Messages;
@@ -27,6 +30,9 @@ interface Props {
 }
 
 export default function AuthContextProvider({ children }: Props) {
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadingData, setLoadingData] = useState<boolean>(false);
+  const [loadingState, setLoadingState] = useState<"user" | "transactions" | "bills" | "categories" | "banks">("user");
   const [lang, setLang] = useState<string>("en-us");
   const [messages, setMessages] = useState<Messages>(
     languages.find((l) => l.lang === "en-us")!.messages
@@ -48,7 +54,11 @@ export default function AuthContextProvider({ children }: Props) {
     }
   }, [lang]);
 
-  const [user, loading] = useAuthState(auth);
+  const [user, loadingUser] = useAuthState(auth);
+
+  useEffect(()=>{
+    setLoading(loadingData || loadingUser)
+  }, [loadingData, loadingUser])
 
   const googleProvider = new GoogleAuthProvider();
   googleProvider.addScope("profile");
@@ -58,7 +68,7 @@ export default function AuthContextProvider({ children }: Props) {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       return result.user.uid;
-    } catch (error) {
+    } catch {
       return null;
     }
   };
@@ -70,6 +80,9 @@ export default function AuthContextProvider({ children }: Props) {
   const values: AuthContextType = {
     user,
     loading,
+    setLoadingData,
+    loadingState,
+    setLoadingState,
     googleLoginHandler,
     logout,
     messages,

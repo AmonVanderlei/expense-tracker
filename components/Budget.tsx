@@ -13,13 +13,13 @@ export default function Budget({ expenses }: Props) {
   if (!dataContext) {
     throw new Error("DataContext must be used within a DataContextProvider");
   }
-  const { visibleValues, budget, addObj, updateObj } = dataContext;
+  const { visibleValues, userDetails, updateObj } = dataContext;
 
   const authContext = useContext(AuthContext);
   if (!authContext) {
     throw new Error("AuthContext must be used within a AuthContextProvider");
   }
-  const { user, messages } = authContext;
+  const { messages } = authContext;
 
   const budgetRef = useRef<HTMLInputElement | null>(null);
 
@@ -31,19 +31,7 @@ export default function Budget({ expenses }: Props) {
       return;
     }
 
-    if (budget.id == "") {
-      addObj({
-        id: budget.id,
-        bdgt: +num,
-        uid: user?.uid as string,
-      });
-    } else {
-      updateObj({
-        id: budget.id,
-        bdgt: +num,
-        uid: user?.uid as string,
-      });
-    }
+    updateObj({ ...userDetails, bdgt: +num });
   };
 
   function CustomNotification({ closeToast }: ToastContentProps) {
@@ -105,14 +93,16 @@ export default function Budget({ expenses }: Props) {
           {messages.form.budget}
         </h2>
         <p className="text-lg text-blue-700 font-black">
-          {visibleValues ? formatCurrency(budget?.bdgt) : "* * * *"}
+          {visibleValues ? formatCurrency(userDetails.bdgt) : "* * * *"}
         </p>
       </div>
 
       <div className="h-2 bg-gray-900 rounded-full overflow-hidden">
         <div
           className="h-2 bg-blue-200 w-0 transition-all"
-          style={{ width: `${Math.max((100 * expenses) / budget?.bdgt, 0)}%` }}
+          style={{
+            width: `${Math.max((100 * expenses) / userDetails.bdgt, 0)}%`,
+          }}
         ></div>
       </div>
 
@@ -120,21 +110,17 @@ export default function Budget({ expenses }: Props) {
         <div className="flex justify-between text-sm flex-wrap">
           <p className="text-blue-500">
             {messages.other.spent}: {formatCurrency(expenses)}/
-            {Math.round((100 * expenses) / budget?.bdgt) || 0}%
+            {Math.round((100 * expenses) / userDetails.bdgt) || 0}%
           </p>
           <p className="text-blue-300">
-            {messages.other.left}: {formatCurrency(budget?.bdgt - expenses)}/
-            {100 - Math.round((100 * expenses) / budget?.bdgt) || 100}%
+            {messages.other.left}: {formatCurrency(userDetails.bdgt - expenses)}
+            /{100 - Math.round((100 * expenses) / userDetails.bdgt) || 100}%
           </p>
         </div>
       ) : (
         <div className="flex justify-between text-sm flex-wrap">
-          <p className="text-blue-500">
-            {messages.other.spent}: * * * *
-          </p>
-          <p className="text-blue-300">
-            {messages.other.left}: * * * *
-          </p>
+          <p className="text-blue-500">{messages.other.spent}: * * * *</p>
+          <p className="text-blue-300">{messages.other.left}: * * * *</p>
         </div>
       )}
     </div>

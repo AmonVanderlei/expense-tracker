@@ -14,12 +14,16 @@ export default function Navigation() {
   if (!authContext) {
     throw new Error("AuthContext must be used within a AuthContextProvider");
   }
-  const { messages } = authContext;
+  const { messages, user, loading } = authContext;
 
   const [activePage, setActivePage] = useState<string>("Home");
 
   function changeActivePage(e: React.MouseEvent<HTMLAnchorElement>) {
     setActivePage(e.currentTarget.id);
+  }
+
+  if (loading || !user){
+    return null;
   }
 
   return (

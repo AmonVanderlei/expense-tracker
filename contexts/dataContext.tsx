@@ -24,14 +24,16 @@ import Bill from "@/types/Bill";
 import Category from "@/types/Category";
 import { toast, ToastContentProps } from "react-toastify";
 import { AuthContext } from "./authContext";
-import Budget from "@/types/Budget";
+import User from "@/types/User";
 import Bank from "@/types/Bank";
 
 export interface DataContextType {
   visibleValues: boolean;
   setVisibleValues: Dispatch<SetStateAction<boolean>>;
   balance: Balance;
-  budget: Budget;
+  userDetails: User;
+  updateModalIsOpen: boolean;
+  setUpdateModalIsOpen: Dispatch<SetStateAction<boolean>>;
   showTransactionOrBill: string;
   setShowTransactionOrBill: Dispatch<SetStateAction<string>>;
   transactions: Transaction[];
@@ -42,8 +44,8 @@ export interface DataContextType {
   banks: Bank[];
   dataCurrentMonth: MonthData;
   dataPerYear: YearData[];
-  addObj: (obj: Transaction | Bill | Category | Bank | Budget) => void;
-  updateObj: (obj: Transaction | Bill | Category | Bank | Budget) => void;
+  addObj: (obj: Transaction | Bill | Category | Bank | User) => void;
+  updateObj: (obj: Transaction | Bill | Category | Bank | User) => void;
   deleteObj: (obj: Transaction | Bill | Category | Bank) => void;
 }
 
@@ -58,8 +60,9 @@ export default function DataContextProvider({ children }: Props) {
   if (!authContext) {
     throw new Error("AuthContext must be used within a AuthContextProvider");
   }
-  const { user, messages } = authContext;
+  const { user, messages, setLoadingData, setLoadingState } = authContext;
 
+  const [updateModalIsOpen, setUpdateModalIsOpen] = useState<boolean>(false);
   const [visibleValues, setVisibleValues] = useState<boolean>(false);
   const [balance, setBalance] = useState<Balance>({ totalBalance: 0 });
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -70,9 +73,10 @@ export default function DataContextProvider({ children }: Props) {
   const [nextBills, setNextBills] = useState<Bill[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [banks, setBanks] = useState<Bank[]>([]);
-  const [budget, setBudget] = useState<Budget>({
+  const [userDetails, setUserDetails] = useState<User>({
     id: "",
     bdgt: 0,
+    lastOpenUpdateModal: new Date(),
     uid: user?.uid as string | "",
   });
   const [dataCurrentMonth, setDataCurrentMonth] = useState<MonthData>({
@@ -92,9 +96,13 @@ export default function DataContextProvider({ children }: Props) {
 
     const fetchData = async () => {
       try {
+        setLoadingState("transactions");
         const transactionsData = await getDocuments("transactions", user.uid);
+        setLoadingState("bills");
         const billsData = await getDocuments("bills", user.uid);
+        setLoadingState("categories");
         const categoriesData = await getDocuments("categories", user.uid);
+        setLoadingState("banks");
         const banksData = await getDocuments("banks", user.uid);
 
         setTransactions(
@@ -104,17 +112,40 @@ export default function DataContextProvider({ children }: Props) {
         setCategories(categoriesData as Category[]);
         setBanks(banksData as Bank[]);
 
-        if (budget.id == "") {
-          const budgetsData = await getDocuments("budgets", user.uid);
-          setBudget(budgetsData[0] as Budget);
+        if (userDetails.id == "") {
+          const usersData = await getDocuments("users", user.uid);
+          if (usersData.length > 0) {
+            const currentUser = usersData[0] as User;
+            const updateDate = new Date(2025, 11, 14);
+
+            setUserDetails(currentUser);
+            if (
+              currentUser.lastOpenUpdateModal.getTime() <= updateDate.getTime()
+            ) {
+              setUpdateModalIsOpen(true);
+            }
+          } else {
+            setUserDetails((prevState) => {
+              return { ...prevState, uid: user.uid };
+            });
+            setUpdateModalIsOpen(true);
+          }
         }
+
+        setLoadingData(false);
       } catch (error) {
         toast.error(messages.error.firebase + error);
       }
     };
 
     fetchData();
-  }, [user]);
+  }, [
+    user,
+    userDetails,
+    messages.error.firebase,
+    setLoadingData,
+    setLoadingState,
+  ]);
 
   useEffect(() => {
     const updateData = async () => {
@@ -138,10 +169,10 @@ export default function DataContextProvider({ children }: Props) {
     };
 
     updateData();
-  }, [transactions, bills, categories]);
+  }, [transactions, bills, categories, banks, messages.error.update]);
 
-  async function addObj(obj: Transaction | Bill | Category | Bank | Budget) {
-    const { id, ...objWithoutId } = obj;
+  async function addObj(obj: Transaction | Bill | Category | Bank | User) {
+    const { id: _, ...objWithoutId } = obj;
     if ("date" in obj) {
       // Add to firebase
       const newId = await toast.promise(addDocument("transactions", obj), {
@@ -174,16 +205,17 @@ export default function DataContextProvider({ children }: Props) {
       });
     } else if ("bdgt" in obj) {
       // Add to firebase
-      const newId = await toast.promise(addDocument("budgets", obj), {
+      const newId = await toast.promise(addDocument("users", obj), {
         pending: messages.loading.add,
         success: messages.success.add,
         error: messages.error.something,
       });
 
       // Add locally
-      setBudget({
+      setUserDetails({
         id: newId,
         bdgt: obj.bdgt,
+        lastOpenUpdateModal: obj.lastOpenUpdateModal,
         uid: user?.uid as string,
       });
     } else if ("bankName" in obj) {
@@ -213,7 +245,7 @@ export default function DataContextProvider({ children }: Props) {
     }
   }
 
-  function updateObj(obj: Transaction | Bill | Category | Bank | Budget) {
+  function updateObj(obj: Transaction | Bill | Category | Bank | User) {
     if ("date" in obj) {
       // Update on firebase
       toast.promise(updateDocument("transactions", obj), {
@@ -246,14 +278,14 @@ export default function DataContextProvider({ children }: Props) {
       });
     } else if ("bdgt" in obj) {
       // Update on firebase
-      toast.promise(updateDocument("budgets", obj), {
+      toast.promise(updateDocument("users", obj), {
         pending: messages.loading.update,
         success: messages.success.update,
         error: messages.error.something,
       });
 
       // Update locally
-      setBudget(obj);
+      setUserDetails(obj);
     } else if ("bankName" in obj) {
       // Update on firebase
       toast.promise(updateDocument("banks", obj), {
@@ -381,7 +413,9 @@ export default function DataContextProvider({ children }: Props) {
     visibleValues,
     setVisibleValues,
     balance,
-    budget,
+    userDetails,
+    updateModalIsOpen,
+    setUpdateModalIsOpen,
     showTransactionOrBill,
     setShowTransactionOrBill,
     transactions,
