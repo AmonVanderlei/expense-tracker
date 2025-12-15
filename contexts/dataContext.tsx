@@ -115,10 +115,12 @@ export default function DataContextProvider({ children }: Props) {
         if (userDetails.id == "") {
           const usersData = await getDocuments("users", user.uid);
           if (usersData.length > 0) {
-            setUserDetails(usersData[0] as User);
-            const updateDate = new Date(2025, 11, 12);
+            const currentUser = usersData[0] as User;
+            const updateDate = new Date(2025, 11, 14);
+
+            setUserDetails(currentUser);
             if (
-              userDetails.lastOpenUpdateModal.getTime() <= updateDate.getTime()
+              currentUser.lastOpenUpdateModal.getTime() <= updateDate.getTime()
             ) {
               setUpdateModalIsOpen(true);
             }
